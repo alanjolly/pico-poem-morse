@@ -1,0 +1,4 @@
+__pycache__/
+build/*.elf
+build/*.map
+build/*.bin
