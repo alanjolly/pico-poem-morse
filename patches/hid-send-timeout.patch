@@ -1,0 +1,49 @@
+--- a/libraries/HID_Bluetooth/src/PicoBluetoothHID.h	2026-12-02 01:45:29.490451818 +0530
++++ b/libraries/HID_Bluetooth/src/PicoBluetoothHID.h	2026-12-02 01:45:29.490491219 +0530
+@@ -142,19 +142,31 @@
+     }
+ 
+     bool send(int id, void *rpt, int len) {
+-        do {
++        // Copy first. Requesting CAN_SEND_NOW while holding the CYW43 lock can
++        // deadlock the controller thread, and a missed event must not spin forever.
++        if (len < 0 || len > (int)sizeof(_reportStore)) {
++            return false;
++        }
++        {
+             BluetoothLock l;
+-            if (connected()) {
+-                _needToSend = true;
+-                _sendReportID = id;
+-                _sendReport = rpt;
+-                _sendReportLen = len;
+-                hid_device_request_can_send_now_event(getCID());
++            if (!connected()) {
++                return false;
+             }
+-        } while (0);
++            memcpy(_reportStore, rpt, len);
++            _sendReportID = id;
++            _sendReport = _reportStore;
++            _sendReportLen = len;
++            _needToSend = true;
++        }
++        hid_device_request_can_send_now_event(getCID());
+ 
++        const uint32_t start = millis();
+         while (connected() && _needToSend) {
+-            /* noop busy wait */
++            if (millis() - start > 300) {
++                _needToSend = false;
++                return false;
++            }
++            delay(1);
+         }
+         return connected();
+     }
+@@ -181,4 +193,5 @@
+     int _sendReportID;
+     void *_sendReport;
+     int _sendReportLen;
++    uint8_t _reportStore[16];
+ };

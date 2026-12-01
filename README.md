@@ -1,5 +1,13 @@
 # Pico W poem in Morse, with a Bluetooth broadcast
 
+The lab manual, the keyboard sketch, and the commands to flash either
+program with a different poem are in [LAB_MANUAL.md](LAB_MANUAL.md).
+The chip holds one sketch at a time. The keyboard sketch
+`pico_poem_keyboard/pico_poem_keyboard.ino` is the one flashed last: the
+board advertises as **Pico Poem** and types the poem into the focused
+text field. This page is the Morse and BLE experiment. Both images are
+in `build/`.
+
 This is the project that was built and flashed onto a Raspberry Pi Pico W.
 The onboard green LED blinks a poem in Morse code, and the same poem is
 broadcast over Bluetooth Low Energy so a scanner can read it without pairing.
@@ -330,7 +338,12 @@ asserts `ENABLE_CLASSIC`. Select IPv4 + Bluetooth, or pass
 
 | Path | What it is |
 |---|---|
-| `hello_morse/hello_morse.ino` | The program on the board |
-| `build/hello_morse.ino.uf2` | The UF2 that was flashed |
+| `LAB_MANUAL.md` | Both experiments, every script, and how to load a new poem |
+| `hello_morse/hello_morse.ino` | Morse and BLE program |
+| `pico_poem_keyboard/pico_poem_keyboard.ino` | Bluetooth keyboard program |
+| `build/hello_morse.ino.uf2` | Morse UF2 that was flashed |
+| `build/pico_poem_keyboard.ino.uf2` | Keyboard UF2 that was flashed |
+| `scripts/` | Check, build, flash, serial log, and pairing |
+| `patches/hid-send-timeout.patch` | Core patch required by the keyboard |
 | `main.py` | Unused MicroPython HELLO blink |
 | `README.md` | This guide |
